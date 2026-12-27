@@ -13,8 +13,30 @@ $("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$(
 $("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);}catch(e){$("authMessage").textContent=e.message;}};
 $("logout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{user=u;$("authMessage").textContent=u?`Logged in: ${u.email}`:"Please log in.";loadMine();});
-async function loadMine(){if(!user){mine=[];$("myReports").textContent="Log in to see your complaints.";return;}try{let s=await getDocs(query(collection(db,"reports"),where("userId","==",user.uid)));let a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));mine=a;$("myReports").innerHTML=a.length?a.map(r=>`<article class="report"><b>${esc(r.category)}</b> · <span class="status">${esc(r.status)}</span><p>${esc(r.description)}</p><p class="meta">Complaint no. ${esc(r.id.slice(0,6).toUpperCase())}${r.ward?` · Ward ${esc(r.ward)}`:""}</p>${r.adminNote?`<p class="reply">Office reply: ${esc(r.adminNote)}</p>`:""}${r.photoUrl?`<img src="${esc(r.photoUrl)}" alt="Report photo">`:""}<button type="button" class="danger" data-id="${esc(r.id)}">Delete</button></article>`).join(""):"No complaints yet.";}catch(e){$("myReports").textContent=e.message;}}
+async function loadMine(){if(!user){mine=[];$("myReports").textContent="Log in to see your complaints.";return;}try{let s=await getDocs(query(collection(db,"reports"),where("userId","==",user.uid)));let a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));mine=a;$("myReports").innerHTML=a.length?a.map(r=>`<article class="report"><b>${esc(r.category)}</b> · <span class="status">${esc(r.status)}</span><p>${esc(r.description)}</p><p class="meta">Complaint no. ${esc(r.id.slice(0,6).toUpperCase())}${r.ward?` · Ward ${esc(r.ward)}`:""}</p>${r.adminNote?`<p class="reply">Office reply: ${esc(r.adminNote)}</p>`:""}${r.photoUrl?`<img src="${esc(r.photoUrl)}" alt="Report photo">`:""}<button type="button" class="danger" data-id="${esc(r.id)}" aria-label="Delete complaint ${esc(r.id.slice(0,6).toUpperCase())}">Delete</button></article>`).join(""):"No complaints yet.";}catch(e){$("myReports").textContent=e.message;}}
 $("reportForm").onsubmit=async e=>{e.preventDefault();if(!user)return $("formMessage").textContent="Log in first.";if(!point)return $("formMessage").textContent="Choose a location on the map.";let f=$("photo").files[0];if(f&&f.size>3*1024*1024)return $("formMessage").textContent="Photo must be under 3 MB.";let text=$("description").value.trim();if(text.length<8)return $("formMessage").textContent="Please describe the problem in at least 8 characters.";if(mine.some(r=>r.status!=="Resolved"&&r.category===$("category").value&&r.description.toLowerCase()===text.toLowerCase()))return $("formMessage").textContent="You have already sent this complaint. Check My complaints.";let b=e.submitter;b.disabled=true;try{let wait=await waitMessage(user.uid);if(wait)return $("formMessage").textContent=wait;let photoUrl="";if(f){let up=await uploadBytes(ref(storage,`reports/${user.uid}/${Date.now()}-${f.name.replace(/[^\w.-]/g,"_")}`),f);photoUrl=await getDownloadURL(up.ref);}await submitLimited("reports",user.uid,{userId:user.uid,userEmail:user.email,category:$("category").value,ward:Number($("ward").value),description:text,location:point,photoUrl,status:"Pending",createdAt:serverTimestamp()});$("formMessage").textContent="Complaint submitted. It will appear in the admin dashboard.";e.target.reset();point=null;if(marker){map.removeLayer(marker);marker=null;}$("coordinates").textContent="No location selected.";loadMine();}catch(err){$("formMessage").textContent=err.message;}finally{b.disabled=false;}};
-// Citizens can delete their own complaint (second click confirms).
-$("myReports").onclick=async e=>{const b=e.target.closest("button.danger");if(!b)return;if(b.textContent!=="Confirm delete"){b.textContent="Confirm delete";return;}b.disabled=true;try{await deleteDoc(doc(db,"reports",b.dataset.id));$("formMessage").textContent="Complaint deleted.";await loadMine();}catch(err){b.disabled=false;b.textContent="Delete";$("formMessage").textContent="Could not delete: "+err.message;}};
+// Delete only a report in the signed-in user's own loaded report list.
+// Firestore rules independently enforce resource.data.userId == request.auth.uid.
+$("myReports").onclick=async e=>{
+  const button=e.target.closest("button.danger[data-id]");
+  if(!button)return;
+  const reportId=button.dataset.id;
+  const report=mine.find(r=>r.id===reportId);
+  if(!user||!report||report.userId!==user.uid){
+    $("formMessage").textContent="You can only delete your own complaints.";
+    return;
+  }
+  if(!window.confirm("Delete this complaint? This action cannot be undone."))return;
+  button.disabled=true;
+  button.textContent="Deleting…";
+  try{
+    await deleteDoc(doc(db,"reports",reportId));
+    $("formMessage").textContent="Complaint deleted successfully.";
+    await loadMine();
+  }catch(err){
+    button.disabled=false;
+    button.textContent="Delete";
+    $("formMessage").textContent="Could not delete complaint: "+err.message;
+  }
+};
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
