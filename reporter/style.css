@@ -1,9 +1,15 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#18303b;font:16px system-ui}header{padding:18px max(5%,calc((100% - 900px)/2));background:#103448;color:white;display:flex;justify-content:space-between}header span{color:#62dfbd}a{color:#a8f1df}main{max-width:850px;margin:25px auto;padding:0 15px 70px}.hero{padding:25px 4px}.hero small{color:#07856f;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(32px,7vw,48px);margin:8px 0}.panel{background:white;padding:22px;border-radius:16px;margin:16px 0;box-shadow:0 5px 22px #1234}.panel h2{margin-top:0}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd8dd;border-radius:9px;font:inherit}label{font-weight:650}textarea{min-height:95px}button{padding:12px 16px;border:0;border-radius:9px;background:#087d69;color:white;font-weight:bold;margin:4px;cursor:pointer}.light{background:#e1f3ee;color:#096c5b}#map{height:270px;border-radius:10px;margin:10px 0}.report{border:1px solid #dce6e9;padding:13px;border-radius:10px;margin:10px 0}.report img{width:100%;max-height:220px;object-fit:cover}.status{color:#087d69;font-weight:bold}footer{text-align:center;padding:25px 25px 90px;color:#71818a}@media(max-width:600px){.panel{padding:16px}}
 [hidden]{display:none!important}
 #tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:white;border-bottom:1px solid #dce6e9}
-#tabs a{color:#18303b;text-decoration:none;padding:9px 14px;border-radius:9px;text-align:center;font-weight:bold}
+#tabs a{flex:1 1 150px;max-width:200px;color:#096c5b;background:#e1f3ee;border:1px solid #087d69;box-shadow:0 3px 0 #087d69;text-decoration:none;padding:9px 14px;border-radius:9px;text-align:center;font-weight:bold;cursor:pointer}
+#tabs a:hover{background:#cdebe2}
+#tabs a:active{transform:translateY(2px);box-shadow:0 1px 0 #087d69}
 #tabs a small{display:block;font-weight:normal;opacity:.75}
-#tabs a.active{background:#087d69;color:white}
+#tabs a.active{background:#087d69;border-color:#05513f;box-shadow:0 3px 0 #05513f;color:white}
+header{align-items:center}
+header a{background:#087d69;color:white;text-decoration:none;font-weight:bold;padding:9px 14px;border-radius:9px;box-shadow:0 3px 0 #05513f}
+header a:active{transform:translateY(2px);box-shadow:0 1px 0 #05513f}
+
 .meta{font-size:13px;color:#667780}
 .reply{background:#e1f3ee;padding:8px 10px;border-radius:8px}
 .notice{background:#fff4d6;border:1px solid #efd58a;padding:12px;border-radius:9px}
