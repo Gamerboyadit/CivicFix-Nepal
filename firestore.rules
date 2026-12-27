@@ -33,9 +33,9 @@ service cloud.firestore {
   match /reports/{id} {
    allow create: if signedIn() && request.resource.data.userId == request.auth.uid
     && request.resource.data.status == "Pending"
-    && request.resource.data.keys().hasOnly(["userId","userEmail","category","localLevelType","localLevelName","ward","description","location","photoUrl","status","createdAt"])
+    && request.resource.data.keys().hasOnly(["userId","userEmail","category","districtName","localLevelType","localLevelName","ward","description","location","photoUrl","status","createdAt"])
     && request.resource.data.category in ["Road damage","Garbage / waste","Streetlight","Water leakage","Blocked drain","Other"]
-    && request.resource.data.localLevelType in ["Metropolitan City","Sub-Metropolitan City","Municipality","Rural Municipality"]
+    && request.resource.data.districtName is string\n    && request.resource.data.districtName.size() >= 2\n    && request.resource.data.districtName.size() <= 80\n    && request.resource.data.localLevelType in ["Metropolitan City","Sub-Metropolitan City","Municipality","Rural Municipality"]
     && request.resource.data.localLevelName is string
     && request.resource.data.localLevelName.size() >= 2
     && request.resource.data.localLevelName.size() <= 120
