@@ -25,7 +25,6 @@ async function loadAdministrativeAreas() {
  const byName=new Map(data.districts.map(d=>[d.en,d]));
  const provinceSelect=$("province"), districtSelect=$("district"), search=$("districtSearch");
  provinces.forEach(p=>{
-  const option=document.createElement("option"); option.value=p.id; option.textContent=`${p.en} / ${p.ne}`; provinceSelect.appendChild(option);
   districtsByProvince.set(p.id,p.districts.map(name=>byName.get(name)).filter(Boolean));
  });
  function renderDistricts(){
