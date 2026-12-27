@@ -9,7 +9,7 @@ service cloud.firestore {
    return getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastId == id
     && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastAt == request.time;
   }
-  // Spam protection: one submission per minute, 10 per day.
+  // Spam protection: one submission per minute; no daily cap.
   match /limits/{uid} {
    allow read: if signedIn() && request.auth.uid == uid;
    allow create: if signedIn() && request.auth.uid == uid
@@ -24,7 +24,7 @@ service cloud.firestore {
     && ((request.time > resource.data.dayStart + duration.value(24, "h")
          && request.resource.data.dayStart == request.time && request.resource.data.count == 1)
      || (request.resource.data.dayStart == resource.data.dayStart
-         && request.resource.data.count == resource.data.count + 1 && request.resource.data.count <= 10));
+         && request.resource.data.count == resource.data.count + 1));
   }
   match /users/{uid} {
    allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
