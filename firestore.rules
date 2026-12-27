@@ -3,6 +3,29 @@ service cloud.firestore {
  match /databases/{database}/documents {
   function signedIn(){ return request.auth != null; }
   function isAdmin(){ return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin"; }
+  function ownPending(){ return signedIn() && resource.data.userId == request.auth.uid && resource.data.status == "Pending"; }
+  // The new document must be recorded in this user's limit, in the same write.
+  function counted(id){
+   return getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastId == id
+    && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastAt == request.time;
+  }
+  // Spam protection: one submission per minute, 10 per day.
+  match /limits/{uid} {
+   allow read: if signedIn() && request.auth.uid == uid;
+   allow create: if signedIn() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(["lastId","lastAt","dayStart","count"])
+    && request.resource.data.lastAt == request.time
+    && request.resource.data.dayStart == request.time
+    && request.resource.data.count == 1;
+   allow update: if signedIn() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(["lastId","lastAt","dayStart","count"])
+    && request.resource.data.lastAt == request.time
+    && request.time > resource.data.lastAt + duration.value(1, "m")
+    && ((request.time > resource.data.dayStart + duration.value(24, "h")
+         && request.resource.data.dayStart == request.time && request.resource.data.count == 1)
+     || (request.resource.data.dayStart == resource.data.dayStart
+         && request.resource.data.count == resource.data.count + 1 && request.resource.data.count <= 10));
+  }
   match /users/{uid} {
    allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
    allow create, update, delete: if isAdmin();
@@ -10,12 +33,16 @@ service cloud.firestore {
   match /reports/{id} {
    allow create: if signedIn() && request.resource.data.userId == request.auth.uid
     && request.resource.data.status == "Pending"
-    && !("adminNote" in request.resource.data)
-    && request.resource.data.category is string
+    && request.resource.data.keys().hasOnly(["userId","userEmail","category","ward","description","location","photoUrl","status","createdAt"])
+    && request.resource.data.category in ["Road damage","Garbage / waste","Streetlight","Water leakage","Blocked drain","Other"]
     && request.resource.data.description is string
-    && request.resource.data.location is map;
+    && request.resource.data.description.size() >= 8 && request.resource.data.description.size() <= 1000
+    && request.resource.data.location is map
+    && request.resource.data.createdAt == request.time
+    && counted(id);
    allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-   allow update, delete: if isAdmin();
+   allow update: if isAdmin();
+   allow delete: if isAdmin() || ownPending();
   }
   match /vitalApplications/{id} {
    allow create: if signedIn() && request.resource.data.userId == request.auth.uid
@@ -26,9 +53,12 @@ service cloud.firestore {
     && request.resource.data.eventDate is string && request.resource.data.eventDate.size() <= 10
     && request.resource.data.ward is number
     && request.resource.data.phone is string && request.resource.data.phone.size() <= 15
-    && request.resource.data.details is string && request.resource.data.details.size() <= 1000;
+    && request.resource.data.details is string && request.resource.data.details.size() <= 1000
+    && request.resource.data.createdAt == request.time
+    && counted(id);
    allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-   allow update, delete: if isAdmin();
+   allow update: if isAdmin();
+   allow delete: if isAdmin() || ownPending();
   }
   match /wasteSchedule/{id} {
    allow read: if true;

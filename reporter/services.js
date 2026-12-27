@@ -1,7 +1,8 @@
 // Tabs, vital registration, garbage truck schedule and tourist places.
 import { auth, db } from "../shared/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { addDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, query, where, getDocs, serverTimestamp, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { submitLimited, waitMessage } from "../shared/guard.js";
 import { $, esc, newest, DAYS, time12, nextPickup } from "../shared/ui.js";
 
 // ---------- Tabs ----------
@@ -32,9 +33,22 @@ async function loadVital() {
       <p>${esc(v.person)} · ${esc(v.eventDate)} · Ward ${esc(v.ward)}</p>
       <p class="meta">Application no. ${esc(v.id.slice(0, 6).toUpperCase())}</p>
       ${v.adminNote ? `<p class="reply">Office reply: ${esc(v.adminNote)}</p>` : ""}
+      ${v.status === "Pending" ? `<button type="button" class="danger" data-id="${esc(v.id)}">Delete</button>` : ""}
     </article>`).join("") : "No applications yet.";
   } catch (e) { $("myVital").textContent = e.message; }
 }
+
+// Delete a pending application (second click confirms).
+$("myVital").onclick = async e => {
+  const button = e.target.closest("button.danger");
+  if (!button) return;
+  if (button.textContent !== "Confirm delete") { button.textContent = "Confirm delete"; return; }
+  try {
+    await deleteDoc(doc(db, "vitalApplications", button.dataset.id));
+    $("vitalMessage").textContent = "Application deleted.";
+    loadVital();
+  } catch (err) { $("vitalMessage").textContent = "Could not delete: " + err.message; }
+};
 
 $("vitalForm").onsubmit = async e => {
   e.preventDefault();
@@ -42,7 +56,9 @@ $("vitalForm").onsubmit = async e => {
   const button = e.submitter;
   button.disabled = true;
   try {
-    await addDoc(collection(db, "vitalApplications"), {
+    const wait = await waitMessage(user.uid);
+    if (wait) return $("vitalMessage").textContent = wait;
+    await submitLimited("vitalApplications", user.uid, {
       userId: user.uid,
       type: $("vType").value,
       person: $("vPerson").value.trim(),

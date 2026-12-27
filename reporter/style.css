@@ -25,3 +25,8 @@ header a:active{transform:translateY(2px);box-shadow:0 1px 0 #05513f}
 #chatLog .me{background:#087d69;color:white;margin-left:auto}
 #chatForm{display:flex;gap:4px;padding:8px;border-top:1px solid #dce6e9}
 #chatForm input{margin:0;min-width:0}
+button.danger{background:#fdeaea;color:#a32626;border:1px solid #a32626}
+#chatLog a{color:#087d69;font-weight:bold}
+#chatLog{height:min(260px,35vh)}
+#chatOptions{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;max-height:120px;overflow-y:auto;border-top:1px solid #dce6e9}
+#chatOptions button{margin:0;padding:6px 10px;font-size:13px;background:#e1f3ee;color:#096c5b;border:1px solid #087d69}

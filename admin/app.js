@@ -47,10 +47,22 @@ const options = (list, selected) => list.map(o => `<option ${o === selected ? "s
 const controls = (r, statuses) => `
   <label>Status <select class="status">${options(statuses, r.status)}</select></label>
   <label>Reply to citizen <input class="note" maxlength="500" value="${esc(r.adminNote || "")}"></label>
-  <button type="button" class="save" data-id="${esc(r.id)}">Save</button>`;
+  <button type="button" class="save" data-id="${esc(r.id)}">Save</button>
+  <button type="button" class="danger delete" data-id="${esc(r.id)}">Delete</button>`;
 
-// Save status and reply for a complaint or an application.
+// Save or delete a complaint or an application.
 function wireSave(container, name, list, rerender) {
+  container.querySelectorAll(".delete").forEach(button => button.onclick = async () => {
+    // Second click confirms.
+    if (button.textContent !== "Confirm delete") { button.textContent = "Confirm delete"; return; }
+    button.disabled = true;
+    try {
+      await deleteDoc(doc(db, name, button.dataset.id));
+      list.splice(list.findIndex(x => x.id === button.dataset.id), 1);
+      rerender();
+      $("message").textContent = "Deleted.";
+    } catch (e) { $("message").textContent = e.message; button.disabled = false; }
+  });
   container.querySelectorAll(".save").forEach(button => button.onclick = async () => {
     const card = button.closest("article");
     const change = { status: card.querySelector(".status").value, adminNote: card.querySelector(".note").value.trim() };

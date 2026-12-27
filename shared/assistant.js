@@ -3,6 +3,7 @@ import { db, firebaseConfig } from "./firebase.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { RECAPTCHA_SITE_KEY, AI_MODEL, AI_SDK } from "./ai-config.js";
 import { DAYS, time12, nextPickup } from "./ui.js";
+import { TEAM, OFFICE, EMERGENCY } from "./contact.js";
 
 const box = document.createElement("div");
 box.id = "assistant";
@@ -10,6 +11,7 @@ box.innerHTML = `
   <div id="chatWindow" hidden>
     <div class="chat-head"><b>Sahayak / सहायक</b><button type="button" id="chatClose" aria-label="Close chat">×</button></div>
     <div id="chatLog" aria-live="polite"></div>
+    <div id="chatOptions"></div>
     <form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Sodhnus... (ward 8 ma gadi kahile?)" aria-label="Your question"><button>Send</button></form>
   </div>
   <button type="button" id="chatOpen">Help / सहायता</button>`;
@@ -30,6 +32,58 @@ el("chatOpen").onclick = () => {
   if (!el("chatLog").children.length) say("Namaste! Gunaso, janma darta, fohor gadi wa ghumne thau bare sodhnus.");
   el("chatInput").focus();
 };
+// ---------- Quick options ----------
+// Builds a reply with clickable phone, email and page links.
+function card(rows) {
+  const p = say("");
+  for (const [text, href] of rows) {
+    const line = document.createElement(href ? "a" : "span");
+    line.textContent = text;
+    if (href) line.href = href;
+    if (href?.startsWith("https://")) { line.target = "_blank"; line.rel = "noopener"; }
+    p.appendChild(line);
+    p.appendChild(document.createTextNode("\n"));
+  }
+  el("chatLog").scrollTop = el("chatLog").scrollHeight;
+}
+const tel = n => "tel:" + n.replace(/[^0-9+]/g, "");
+const goTo = (tab, text) => { location.hash = tab; say(text); };
+
+function contact() {
+  const rows = [];
+  if (Object.values(TEAM).some(Boolean)) {
+    rows.push(["CivicFix team"]);
+    if (TEAM.name) rows.push([TEAM.name]);
+    if (TEAM.address) rows.push([TEAM.address]);
+    if (TEAM.phone) rows.push([TEAM.phone, tel(TEAM.phone)]);
+    if (TEAM.email) rows.push([TEAM.email, "mailto:" + TEAM.email]);
+    rows.push([""]);
+  }
+  rows.push([OFFICE.name], [OFFICE.address], ...OFFICE.phones.map(n => [n, tel(n)]), [OFFICE.email, "mailto:" + OFFICE.email]);
+  rows.push(["Open in map", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(OFFICE.name)]);
+  rows.push(["CivicFix is a student prototype, not part of this office."]);
+  card(rows);
+}
+
+const options = {
+  "Contact & address": contact,
+  "Emergency numbers": () => card(EMERGENCY.map(([name, n]) => [`${name}: ${n}`, tel(n)])),
+  "Send a complaint": () => goTo("complaint", "Log in garnus, category ra ward chhannus, map ma thau rakhera submit garnus."),
+  "Complaint status": () => goTo("complaint", "'My complaints' ma status ra office ko reply dekhinchha."),
+  "Delete a complaint": () => goTo("complaint", "'My complaints' ma Delete thichnus. Pending complaint matra delete huncha."),
+  "Vital registration": () => goTo("vital", "Form bharera Send application thichnus. Yo demo ho; official: public.donidcr.gov.np ra ward office."),
+  "Garbage truck": () => goTo("waste", "Ward number wa tole lekhera khojnus."),
+  "Tourist places": () => goTo("tourism", "Butwal wari pari ka thauharu yaha chhan."),
+  "Login problem": () => say("Email ra kamtima 6 akshar ko password rakhnus. Naya bhaye 'Create account', purano bhaye 'Log in' thichnus.")
+};
+for (const [label, run] of Object.entries(options)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.onclick = () => { say(label, "me"); run(); };
+  el("chatOptions").appendChild(b);
+}
+
 el("chatClose").onclick = () => el("chatWindow").hidden = true;
 
 async function loadSchedule() {
