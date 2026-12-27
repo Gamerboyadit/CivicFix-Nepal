@@ -24,6 +24,9 @@ async function loadAdministrativeAreas() {
  const data=await response.json();
  const byName=new Map(data.districts.map(d=>[d.en,d]));
  const provinceSelect=$("province"), districtSelect=$("district"), search=$("districtSearch");
+ // Rebuild the province menu from the single canonical list to prevent duplicates.
+ provinceSelect.innerHTML='<option value="">Choose your province / प्रदेश छान्नुहोस्</option>';
+ provinces.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=`${p.en} / ${p.ne}`;provinceSelect.appendChild(option);});
  provinces.forEach(p=>{
   districtsByProvince.set(p.id,p.districts.map(name=>byName.get(name)).filter(Boolean));
  });
