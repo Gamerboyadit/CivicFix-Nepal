@@ -1,11 +1,10 @@
-// Spam protection: one submission per minute and 10 per day for each account.
+// Spam protection: one submission per minute; no daily submission cap.
 // firestore.rules enforces this on the server; this file only follows those rules.
 import { db } from "./firebase.js";
 import { addDoc, collection, doc, getDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const GAP = 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
-const MAX_PER_DAY = 10;
 
 async function readLimit(uid) {
   try { return (await getDoc(doc(db, "limits", uid))).data() || null; }
@@ -19,7 +18,6 @@ export async function waitMessage(uid) {
   if (!limit) return "";
   const left = GAP - (Date.now() - limit.lastAt.toMillis());
   if (left > 0) return `Please wait ${Math.ceil(Math.min(left, GAP) / 1000)} seconds before sending again.`;
-  if (!newDay(limit) && limit.count >= MAX_PER_DAY) return "Daily limit reached. Please try again tomorrow.";
   return "";
 }
 
@@ -41,6 +39,6 @@ export async function submitLimited(name, uid, data) {
     if (error.code !== "permission-denied") throw error;
     // Works only while the old rules are still published; the new rules refuse it.
     try { await addDoc(collection(db, name), data); }
-    catch { throw new Error("Not accepted. Please wait a minute and check the form (maximum 10 per day)."); }
+    catch { throw new Error("Not accepted. Please wait a minute and check the form."); }
   }
 }
