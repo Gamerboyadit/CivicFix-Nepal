@@ -87,7 +87,7 @@ function renderReports() {
   const list = rows.filter(r => filter === "All" || r.status === filter);
   $("counts").textContent = ["Pending", "In Progress", "Resolved"].map(s => `${s}: ${rows.filter(r => r.status === s).length}`).join(" · ");
   $("reports").innerHTML = list.length ? list.map(r => `<article class="report">
-    <b>${esc(r.category)}</b>${r.localLevelName ? ` · ${esc(r.localLevelType || "Local government")}: ${esc(r.localLevelName)}` : ""}${r.ward ? ` · Ward ${esc(r.ward)}` : ""}
+    <b>${esc(r.category)}</b>${r.localLevelName ? ` · ${esc(r.localLevelType || "Local government")}: ${esc(r.localLevelName)}${r.districtName ? " · " + esc(r.districtName) + " District" : ""}` : ""}${r.ward ? ` · Ward ${esc(r.ward)}` : ""}
     <p>${esc(r.description)}</p>
     <p class="meta">No. ${esc(r.id.slice(0, 6).toUpperCase())} · Reporter: ${esc(r.userEmail || r.userId)} · ${typeof r.location?.lat === "number" && typeof r.location?.lng === "number" ? `${r.location.lat.toFixed(4)}, ${r.location.lng.toFixed(4)}` : "No location"}</p>
     ${r.photoUrl ? `<img src="${esc(r.photoUrl)}" alt="Issue photo">` : ""}
