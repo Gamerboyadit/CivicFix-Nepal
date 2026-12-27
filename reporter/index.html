@@ -49,6 +49,16 @@
               <option>Other</option>
             </select>
           </label>
+          <label>Local government type
+            <select id="localLevelType" required>
+              <option value="">Choose local government type</option>
+              <option value="Municipality">Municipality / नगरपालिका</option>
+              <option value="Rural Municipality">Rural Municipality / गाउँपालिका</option>
+            </select>
+          </label>
+          <label>Municipality / Rural Municipality name
+            <input id="localLevelName" type="text" maxlength="120" required placeholder="Enter your municipality or rural municipality name">
+          </label>
           <label>Ward number<input id="ward" type="number" min="1" max="33" required></label>
           <label>Description<textarea id="description" required minlength="8" maxlength="1000" placeholder="Describe the issue..."></textarea></label>
           <label>Photo (optional)<input id="photo" type="file" accept="image/*"></label>
