@@ -6,45 +6,54 @@ import {submitLimited,waitMessage} from "../shared/guard.js";
 let mine=[];
 const $=id=>document.getElementById(id);let user=null,point=null,marker=null;
 const map=L.map("map").setView([27.7,83.448],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
-// Load Nepal's complete district → local-level hierarchy for dependent dropdowns.
+// Province → district → local-level dependent selectors.
 let localLevelsByDistrict = new Map();
+let districtsByProvince = new Map();
+const provinces = [
+{id:"koshi",en:"Koshi Province",ne:"कोशी प्रदेश",districts:["Bhojpur","Dhankuta","Ilam","Jhapa","Khotang","Morang","Okhaldhunga","Pachthar","Sankhuwasabha","Solukhumbu","Sunsari","Taplejung","Terhathum","Udayapur"]},
+{id:"madhesh",en:"Madhesh Province",ne:"मधेश प्रदेश",districts:["Bara","Dhanusha","Mahottari","Parsa","Rautahat","Saptari","Sarlahi","Siraha"]},
+{id:"bagmati",en:"Bagmati Province",ne:"बागमती प्रदेश",districts:["Bhaktapur","Chitwan","Dhading","Dolakha","Kathmandu","Kavrepalanchok","Lalitpur","Makwanpur","Nuwakot","Ramechhap","Rasuwa","Sindhuli","Sindhupalchok"]},
+{id:"gandaki",en:"Gandaki Province",ne:"गण्डकी प्रदेश",districts:["Baglung","Gorkha","Kaski","Lamjung","Manang","Mustang","Myagdi","Nawalparari East","Parbat","Syangja","Tanahu"]},
+{id:"lumbini",en:"Lumbini Province",ne:"लुम्बिनी प्रदेश",districts:["Arghakhanchi","Banke","Bardiya","Dang","Gulmi","Kapilbastu","Nawalparasi West","Palpa","Pyuthan","Rolpa","Rukum East","Rupandehi"]},
+{id:"karnali",en:"Karnali Province",ne:"कर्णाली प्रदेश",districts:["Dailekh","Dolpa","Humla","Jajarkot","Jumla","Kalikot","Mugu","Rukum West","Salyan","Surkhet"]},
+{id:"sudurpashchim",en:"Sudurpashchim Province",ne:"सुदूरपश्चिम प्रदेश",districts:["Achham","Baitadi","Bajhang","Bajura","Dadeldhura","Darchula","Doti","Kailali","Kanchanpur"]}
+];
 async function loadAdministrativeAreas() {
-  const response = await fetch("./nepal-local-levels.json");
-  if (!response.ok) throw new Error("Could not load district list.");
-  const data = await response.json();
-  const districtSelect = $("district");
-  data.districts.sort((x,y)=>x.en.localeCompare(y.en)).forEach(d=>{
-    const option=document.createElement("option");
-    option.value=d.code;
-    option.textContent=`${d.en} / ${d.ne}`;
-    districtSelect.appendChild(option);
-  });
-  localLevelsByDistrict = new Map();
-  data.localLevels.forEach(level=>{
-    if(!localLevelsByDistrict.has(level.districtCode)) localLevelsByDistrict.set(level.districtCode,[]);
-    localLevelsByDistrict.get(level.districtCode).push(level);
-  });
-  $("district").addEventListener("change",()=>{
-    const select=$("localLevelName");
-    select.innerHTML='<option value="">Choose your local level</option>';
-    $("localLevelType").value="";
-    const matches=localLevelsByDistrict.get(districtSelect.value)||[];
-    matches.sort((x,y)=>x.en.localeCompare(y.en)).forEach(level=>{
-      const option=document.createElement("option");
-      option.value=level.en;
-      option.textContent=`${level.en} / ${level.ne} — ${level.typeNe}`;
-      option.dataset.type=level.type;
-      select.appendChild(option);
-    });
-    select.disabled=!matches.length;
-    if(!matches.length) select.innerHTML='<option value="">No local levels found</option>';
-  });
-  $("localLevelName").addEventListener("change",()=>{
-    $("localLevelType").value=$("localLevelName").selectedOptions[0]?.dataset.type||"";
-  });
+ const response=await fetch("./nepal-local-levels.json");
+ if(!response.ok) throw new Error("Could not load district list.");
+ const data=await response.json();
+ const byName=new Map(data.districts.map(d=>[d.en,d]));
+ const provinceSelect=$("province"), districtSelect=$("district"), search=$("districtSearch");
+ provinces.forEach(p=>{
+  const option=document.createElement("option"); option.value=p.id; option.textContent=`${p.en} / ${p.ne}`; provinceSelect.appendChild(option);
+  districtsByProvince.set(p.id,p.districts.map(name=>byName.get(name)).filter(Boolean));
+ });
+ function renderDistricts(){
+  const q=search.value.trim().toLocaleLowerCase(), selected=districtSelect.value;
+  const choices=(districtsByProvince.get(provinceSelect.value)||[]).filter(d=>!q||d.en.toLocaleLowerCase().includes(q)||d.ne.includes(q));
+  districtSelect.innerHTML='<option value="">Choose your district</option>';
+  choices.forEach(d=>{const o=document.createElement("option");o.value=d.code;o.textContent=`${d.en} / ${d.ne}`;districtSelect.appendChild(o);});
+  districtSelect.disabled=!provinceSelect.value;
+  if(choices.some(d=>d.code===selected)) districtSelect.value=selected;
+  if(provinceSelect.value&&!choices.length) districtSelect.innerHTML='<option value="">No matching districts</option>';
+  if(!provinceSelect.value) districtSelect.innerHTML='<option value="">First choose a province</option>';
+ }
+ provinceSelect.addEventListener("change",()=>{
+  search.value="";districtSelect.value="";$("localLevelName").innerHTML='<option value="">First choose a district</option>';$("localLevelName").disabled=true;$("localLevelType").value="";renderDistricts();
+ });
+ search.addEventListener("input",renderDistricts);
+ localLevelsByDistrict=new Map();
+ data.localLevels.forEach(level=>{if(!localLevelsByDistrict.has(level.districtCode))localLevelsByDistrict.set(level.districtCode,[]);localLevelsByDistrict.get(level.districtCode).push(level);});
+ districtSelect.addEventListener("change",()=>{
+  const select=$("localLevelName");select.innerHTML='<option value="">Choose your local level</option>';$("localLevelType").value="";
+  const matches=localLevelsByDistrict.get(districtSelect.value)||[];
+  matches.sort((x,y)=>x.en.localeCompare(y.en)).forEach(level=>{const o=document.createElement("option");o.value=level.en;o.textContent=`${level.en} / ${level.ne} — ${level.typeNe}`;o.dataset.type=level.type;select.appendChild(o);});
+  select.disabled=!matches.length;if(!matches.length)select.innerHTML='<option value="">No local levels found</option>';
+ });
+ $("localLevelName").addEventListener("change",()=>{$("localLevelType").value=$("localLevelName").selectedOptions[0]?.dataset.type||"";});
 }
 loadAdministrativeAreas().catch(error=>{$("formMessage").textContent=error.message;});
-\nfunction setPoint(lat,lng){point={lat,lng};if(marker)marker.setLatLng(point);else marker=L.marker(point).addTo(map);$("coordinates").textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}`;}
+function setPoint(lat,lng){point={lat,lng};if(marker)marker.setLatLng(point);else marker=L.marker(point).addTo(map);$("coordinates").textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}`;}
 window.addEventListener("resize",()=>map.invalidateSize());map.on("click",e=>setPoint(e.latlng.lat,e.latlng.lng));
 $("locate").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],16);setPoint(p.coords.latitude,p.coords.longitude);},()=>$("formMessage").textContent="Location unavailable; tap the map instead.");
 $("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);}catch(e){$("authMessage").textContent=e.message;}};
