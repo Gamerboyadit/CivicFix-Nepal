@@ -1,1 +1,122 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CivicFix Nepal — Reporter</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body><header><b>CivicFix <span>Nepal</span></b><a href="../admin/">Admin portal</a></header><main><section class="hero"><small>YOUR COMMUNITY, YOUR VOICE</small><h1>Report a local problem.</h1><p>Flag potholes, waste, broken streetlights, water leaks and more.</p></section><section class="panel"><h2>Your account</h2><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password"><button id="register">Create account</button><button id="login" class="light">Log in</button><button id="logout" class="light">Log out</button><p id="authMessage">Log in to submit and track reports.</p></section><section class="panel"><h2>Submit a report</h2><form id="reportForm"><label>Category<select id="category" required><option value="">Choose</option><option>Road damage</option><option>Garbage / waste</option><option>Streetlight</option><option>Water leakage</option><option>Blocked drain</option><option>Other</option></select></label><label>Description<textarea id="description" required minlength="8" placeholder="Describe the issue..."></textarea></label><label>Photo (optional)<input id="photo" type="file" accept="image/*"></label><p>Tap the map to select the location, or use your device location.</p><button type="button" id="locate" class="light">Use my location</button><div id="map"></div><p id="coordinates">No location selected.</p><button type="submit">Submit report</button></form><p id="formMessage"></p></section><section class="panel"><h2>My reports</h2><div id="myReports">Log in to see your reports.</div></section></main><footer>Student hackathon prototype</footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CivicFix Nepal — Reporter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header><b>CivicFix <span>Nepal</span></b><a href="../admin/">Admin portal</a></header>
+
+  <nav id="tabs">
+    <a href="#complaint">Complaints <small>गुनासो</small></a>
+    <a href="#vital">Vital registration <small>पञ्जीकरण</small></a>
+    <a href="#waste">Garbage truck <small>फोहोर गाडी</small></a>
+    <a href="#tourism">Tourist places <small>पर्यटन</small></a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <small>YOUR COMMUNITY, YOUR VOICE</small>
+      <h1>City services from home.</h1>
+      <p>Report problems, apply for vital registration, check the garbage truck time and explore places nearby.</p>
+    </section>
+
+    <section class="panel" id="account">
+      <h2>Your account</h2>
+      <input id="email" type="email" placeholder="Email" aria-label="Email">
+      <input id="password" type="password" placeholder="Password" aria-label="Password">
+      <button id="register">Create account</button>
+      <button id="login" class="light">Log in</button>
+      <button id="logout" class="light">Log out</button>
+      <p id="authMessage">Log in to submit and track complaints and applications.</p>
+    </section>
+
+    <div class="page" data-page="complaint">
+      <section class="panel">
+        <h2>Submit a complaint</h2>
+        <form id="reportForm">
+          <label>Category
+            <select id="category" required>
+              <option value="">Choose</option>
+              <option>Road damage</option>
+              <option>Garbage / waste</option>
+              <option>Streetlight</option>
+              <option>Water leakage</option>
+              <option>Blocked drain</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Ward number<input id="ward" type="number" min="1" max="33" required></label>
+          <label>Description<textarea id="description" required minlength="8" maxlength="1000" placeholder="Describe the issue..."></textarea></label>
+          <label>Photo (optional)<input id="photo" type="file" accept="image/*"></label>
+          <p>Tap the map to select the location, or use your device location.</p>
+          <button type="button" id="locate" class="light">Use my location</button>
+          <div id="map"></div>
+          <p id="coordinates">No location selected.</p>
+          <button type="submit">Submit complaint</button>
+        </form>
+        <p id="formMessage" role="status"></p>
+      </section>
+      <section class="panel">
+        <h2>My complaints</h2>
+        <div id="myReports">Log in to see your complaints.</div>
+      </section>
+    </div>
+
+    <div class="page" data-page="vital">
+      <section class="panel">
+        <h2>Vital registration application</h2>
+        <p class="notice"><b>Student prototype, not official registration.</b> Do not enter real personal details. Official online submission is at
+          <a href="https://public.donidcr.gov.np" target="_blank" rel="noopener">public.donidcr.gov.np</a>, and you verify original documents at your ward office. Register within 35 days of the event.</p>
+        <form id="vitalForm">
+          <label>Event type
+            <select id="vType" required>
+              <option value="">Choose</option>
+              <option value="Birth">Birth / जन्म</option>
+              <option value="Death">Death / मृत्यु</option>
+              <option value="Marriage">Marriage / विवाह</option>
+              <option value="Divorce">Divorce / सम्बन्ध विच्छेद</option>
+              <option value="Migration">Migration / बसाइसराइ</option>
+            </select>
+          </label>
+          <label>Name of the person(s) concerned<input id="vPerson" required maxlength="120"></label>
+          <label>Date of the event<input id="vDate" type="date" required></label>
+          <label>Ward number<input id="vWard" type="number" min="1" max="33" required></label>
+          <label>Your phone number<input id="vPhone" type="tel" required pattern="[0-9+ \-]{7,15}"></label>
+          <label>Other details<textarea id="vDetails" maxlength="1000" placeholder="Place of the event, relation to the person..."></textarea></label>
+          <button type="submit">Send application</button>
+        </form>
+        <p id="vitalMessage" role="status"></p>
+      </section>
+      <section class="panel">
+        <h2>My applications</h2>
+        <div id="myVital">Log in to see your applications.</div>
+      </section>
+    </div>
+
+    <div class="page" data-page="waste">
+      <section class="panel">
+        <h2>Garbage truck schedule</h2>
+        <label>Search by ward number or area<input id="wasteSearch" placeholder="e.g. 8, or your tole"></label>
+        <div id="wasteList">Loading schedule...</div>
+      </section>
+    </div>
+
+    <div class="page" data-page="tourism">
+      <section class="panel">
+        <h2>Places to visit around Butwal</h2>
+        <div id="places" class="grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Student hackathon prototype</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="services.js"></script>
+  <script type="module" src="../shared/assistant.js"></script>
+</body>
+</html>

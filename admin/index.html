@@ -1,1 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CivicFix — Admin</title><link rel="stylesheet" href="style.css"></head><body><header><b>CivicFix <span>Admin</span></b><a href="../reporter/">Reporter website</a></header><main><section class="hero"><small>RESTRICTED ADMIN PORTAL</small><h1>All community reports</h1><p>Reports submitted by every registered user appear here.</p></section><section class="panel"><h2>Admin login</h2><input id="email" type="email" placeholder="Admin email"><input id="password" type="password" placeholder="Password"><button id="login">Log in</button><button id="logout" class="light">Log out</button><p id="message">Sign in with an account assigned the admin role.</p></section><section class="panel"><h2>Reports</h2><select id="filter"><option>All</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select><div id="reports">Admin login required.</div></section></main><footer>Student hackathon prototype</footer><script type="module" src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CivicFix — Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><b>CivicFix <span>Admin</span></b><a href="../reporter/">Reporter website</a></header>
+  <main>
+    <section class="hero">
+      <small>RESTRICTED ADMIN PORTAL</small>
+      <h1>Office dashboard</h1>
+      <p>Manage complaints, vital registration applications and the garbage truck schedule.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Admin login</h2>
+      <input id="email" type="email" placeholder="Admin email" aria-label="Admin email">
+      <input id="password" type="password" placeholder="Password" aria-label="Password">
+      <button id="login">Log in</button>
+      <button id="logout" class="light">Log out</button>
+      <p id="message">Sign in with an account assigned the admin role.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Complaint management</h2>
+      <div id="counts" class="meta"></div>
+      <select id="filter" aria-label="Filter complaints"><option>All</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select>
+      <div id="reports">Admin login required.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Vital registration applications</h2>
+      <div id="vital">Admin login required.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Garbage truck schedule</h2>
+      <form id="wasteForm">
+        <label>Ward number<input id="wWard" type="number" min="1" max="33" required></label>
+        <label>Area / tole<input id="wArea" required maxlength="80"></label>
+        <fieldset id="wDays"><legend>Days</legend></fieldset>
+        <label>Time<input id="wTime" type="time" required></label>
+        <label>Vehicle number (optional)<input id="wVehicle" maxlength="30"></label>
+        <button type="submit">Add schedule</button>
+      </form>
+      <div id="waste">Admin login required.</div>
+    </section>
+  </main>
+  <footer>Student hackathon prototype</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

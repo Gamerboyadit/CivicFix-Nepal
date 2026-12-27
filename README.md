@@ -6,6 +6,15 @@ This repository has two websites using one Firebase backend:
 - `shared/firebase.js`: common Firebase setup.
 - `firestore.rules` and `storage.rules`: database and photo security.
 
+## Services
+- **Complaints:** category, ward, photo, map location, status and office reply.
+- **Vital registration (demo only):** birth, death, marriage, divorce and migration applications.
+- **Garbage truck:** admins enter ward, days and time; citizens see the next visit.
+- **Tourist places:** edit the `places` list in `reporter/services.js`.
+- **Assistant:** built-in answers by default. To use Gemini, follow `shared/ai-config.js`.
+
+After updating, publish the new `firestore.rules`, or the new features will show permission errors.
+
 ## Firebase setup
 1. Create a project at https://console.firebase.google.com/ and add a Web App.
 2. Enable Authentication → Email/Password, Cloud Firestore, and Storage.

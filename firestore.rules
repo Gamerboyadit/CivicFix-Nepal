@@ -10,11 +10,29 @@ service cloud.firestore {
   match /reports/{id} {
    allow create: if signedIn() && request.resource.data.userId == request.auth.uid
     && request.resource.data.status == "Pending"
+    && !("adminNote" in request.resource.data)
     && request.resource.data.category is string
     && request.resource.data.description is string
     && request.resource.data.location is map;
    allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
    allow update, delete: if isAdmin();
+  }
+  match /vitalApplications/{id} {
+   allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+    && request.resource.data.status == "Pending"
+    && request.resource.data.keys().hasOnly(["userId","type","person","eventDate","ward","phone","details","status","createdAt"])
+    && request.resource.data.type in ["Birth","Death","Marriage","Divorce","Migration"]
+    && request.resource.data.person is string && request.resource.data.person.size() <= 120
+    && request.resource.data.eventDate is string && request.resource.data.eventDate.size() <= 10
+    && request.resource.data.ward is number
+    && request.resource.data.phone is string && request.resource.data.phone.size() <= 15
+    && request.resource.data.details is string && request.resource.data.details.size() <= 1000;
+   allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+   allow update, delete: if isAdmin();
+  }
+  match /wasteSchedule/{id} {
+   allow read: if true;
+   allow write: if isAdmin();
   }
  }
 }
