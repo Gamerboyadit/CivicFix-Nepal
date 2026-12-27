@@ -49,9 +49,17 @@
               <option>Other</option>
             </select>
           </label>
+          <label>Province / प्रदेश
+            <select id="province" required>
+              <option value="">Choose your province</option>
+            </select>
+          </label>
+          <label>Search district / जिल्ला खोज्नुहोस्
+            <input id="districtSearch" type="search" placeholder="Type a district name..." autocomplete="off">
+          </label>
           <label>District / जिल्ला
-            <select id="district" required>
-              <option value="">Choose your district</option>
+            <select id="district" required disabled>
+              <option value="">First choose a province</option>
             </select>
           </label>
           <label>Municipality / Rural Municipality / स्थानीय तह
@@ -126,7 +134,7 @@
 
   <footer>Student hackathon prototype</footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
   <script type="module" src="services.js"></script>
   <script type="module" src="../shared/assistant.js"></script>
 </body>
