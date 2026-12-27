@@ -70,7 +70,7 @@ const options = {
   "Emergency numbers": () => card(EMERGENCY.map(([name, n]) => [`${name}: ${n}`, tel(n)])),
   "Send a complaint": () => goTo("complaint", "Log in garnus, category ra ward chhannus, map ma thau rakhera submit garnus."),
   "Complaint status": () => goTo("complaint", "'My complaints' ma status ra office ko reply dekhinchha."),
-  "Delete a complaint": () => goTo("complaint", "'My complaints' ma Delete thichnus. Pending complaint matra delete huncha."),
+  "Delete a complaint": () => goTo("complaint", "'My complaints' ma Delete thichnus. Ani 'Confirm delete' thichnus."),
   "Vital registration": () => goTo("vital", "Form bharera Send application thichnus. Yo demo ho; official: public.donidcr.gov.np ra ward office."),
   "Garbage truck": () => goTo("waste", "Ward number wa tole lekhera khojnus."),
   "Tourist places": () => goTo("tourism", "Butwal wari pari ka thauharu yaha chhan."),

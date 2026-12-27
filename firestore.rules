@@ -42,7 +42,7 @@ service cloud.firestore {
     && counted(id);
    allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
    allow update: if isAdmin();
-   allow delete: if isAdmin() || ownPending();
+   allow delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
   }
   match /vitalApplications/{id} {
    allow create: if signedIn() && request.resource.data.userId == request.auth.uid
